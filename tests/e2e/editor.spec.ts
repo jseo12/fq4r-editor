@@ -468,7 +468,7 @@ test('web: local file validation, read view, and mobile layout', async () => {
     await characterModal.getByLabel('HP', { exact: true }).fill('999');
     await characterModal.getByLabel('AT', { exact: true }).fill('99');
     await expect(characterModal.getByRole('group', { name: '이벤트 · 기타 원시 데이터', exact: true })).toBeVisible();
-    for (const [label, offset, size] of [['격파수 후보', 0, 2], ['이벤트 참조', 4, 2], ['미확인 바이트', 22, 1]] as const) {
+    for (const [label, offset, size] of [['히트(처치수)', 0, 2], ['이벤트 참조', 4, 2], ['미확인 바이트', 22, 1]] as const) {
       const input = characterModal.getByLabel(label, { exact: true });
       const original = await input.inputValue();
       const before = await characterModal.locator('.record-hex-byte').allTextContents();
@@ -2486,5 +2486,49 @@ test('web: ranking ties use maximum level99 POWER and competition ranks within e
     const named = await rows.locator('[data-column="ID"]').allTextContents();
     const tiedRanks = await rows.locator('[data-column="RANK"]').allTextContents();
     expect(tiedRanks[named.indexOf('220')]).toBe(tiedRanks[named.indexOf('221')]);
+  } finally { await browser.close(); }
+});
+
+
+test('web: kill rankings include dead and captured allies without scope options', async () => {
+  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const page = await browser.newPage({ locale: 'ko-KR', viewport: { width: 1920, height: 1000 } });
+  const data = save();
+  for (let id = 0; id < 640; id++) { data.writeUInt16LE(0, 0x9a6 + id * 32); data[0x9a6 + id * 32 + 13] = 0; }
+  for (const [id, count] of [[0, 7], [220, 300], [221, 300]]) data.writeUInt16LE(count, 0x9a6 + id * 32);
+  data[0x9a6 + 220 * 32 + 13] = 0x11;
+  data[0x9a6 + 221 * 32 + 13] = 0x90;
+  data[0x9a6 + 639 * 32 + 13] = 0x10;
+  // Neither dead nor captured ally is present in a current troop.
+  // 사망·포로 아군 모두 현재 부대에는 속하지 않습니다.
+  let troopOffset = 0x59a6;
+  while (data[troopOffset] !== 0xff) { const count = data[troopOffset + 1]; for (let i = 0; i < count; i++) data.writeUInt16LE(639 * 32, troopOffset + 16 + i * 2); troopOffset += 16 + count * 2; }
+  data[0x9a6 + 220 * 32 + 24] = 12; data.writeUInt16LE(123, 0x9a6 + 220 * 32 + 26);
+  try {
+    await page.goto('http://127.0.0.1:5174');
+    await page.getByLabel('세이브 파일 선택', { exact: true }).setInputFiles({ name: 'kills.dat', mimeType: 'application/octet-stream', buffer: data });
+    await page.getByRole('button', { name: '처치랭킹', exact: true }).click();
+    const rows = page.locator('.kill-ranking-table tbody tr');
+    await expect(rows.locator('[data-column="ID"]')).toHaveText(['220', '221']);
+    await expect(rows.locator('[data-column="KILLS"]')).toHaveText(['300', '300']);
+    const headers = await page.locator('.kill-ranking-table th').allTextContents();
+    expect(headers.indexOf('KILLS')).toBe(headers.indexOf('POWER') - 1);
+    await expect(page.locator('.kill-ranking-table th[data-column="KILLS"]')).toHaveClass('stat-cyan');
+    await expect(rows.first().locator('[data-column="KILLS"]')).toHaveClass('stat-cyan');
+    await expect(rows.locator('[data-column="RANK"]')).toHaveText(['1', '1']);
+    await expect(rows.first().locator('[data-column="LV"]')).toHaveText('12');
+    await expect(rows.first().locator('[data-column="HP"]')).toHaveText('123');
+    await expect(page.locator('.kill-ranking-table [data-column="Lv99 POWER"]')).toHaveCount(0);
+    await expect(page.getByRole('combobox', { name: '캐릭터 표시 범위', exact: true })).toHaveCount(0);
+    await expect(rows).toHaveCount(2);
+    await page.getByRole('button', { name: '파워랭킹', exact: true }).click();
+    await expect(page.locator('.ranking-table th[data-column="Lv99 POWER"]')).toBeVisible();
+    await page.getByRole('button', { name: '처치랭킹', exact: true }).click();
+    await expect(rows).toHaveCount(2);
+    await page.setViewportSize({ width: 900, height: 900 });
+    await expect(rows.first().locator('[data-column="KILLS"]')).toBeVisible();
+    await expect(rows.first().locator('[data-column="HP"]')).toBeHidden();
+    await page.locator('.language-select select').selectOption('ja');
+    await expect(page.getByRole('button', { name: '討伐ランキング', exact: true })).toHaveAttribute('aria-pressed', 'true');
   } finally { await browser.close(); }
 });

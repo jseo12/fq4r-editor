@@ -1,4 +1,6 @@
 {
+  "처치랭킹": "Kill Rankings",
+  "아군의 적군 처치 수 기준 순위이며 처치가 없는 용사는 제외합니다.": "Ranks allied characters by enemies defeated. Characters with no kills are excluded.",
   "미확인": "Unknown",
   "현재 분석 범위에서 의미를 확인하지 못한 비트입니다.": "The meaning of this bit has not been confirmed.",
   "궁병": "Archer",
@@ -39,7 +41,8 @@
   "상태 플래그 +09": "Status flags +09",
   "식별 플래그 +0D": "Identity flags +0D",
   "이벤트 · 기타 원시 데이터": "Events · Other raw data",
-  "격파수 후보": "Possible defeat count",
+  "히트(처치수)": "Kills",
+  "적군 처치 수": "Enemies defeated",
   "원시 16비트 값 (0~65535)": "Raw 16-bit value (0–65535)",
   "이벤트 참조": "Event reference",
   "의미가 완전히 확인되지 않은 원시 16비트 값 (0~65535)": "Unconfirmed raw 16-bit value (0–65535)",
