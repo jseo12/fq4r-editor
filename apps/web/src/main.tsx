@@ -104,6 +104,10 @@ function App() {
     return () => { sequence.current++; };
   }, []);
 
+  useEffect(() => desktop?.onNativeDrop?.(open => {
+    if (!busy && !opened) void run(open);
+  }), [desktop, busy, !!opened]);
+
   async function browserFile(file: File): Promise<InputResult> {
     if (file.size !== SAVE_SIZE) throw new Error('FQ4R 세이브 파일 형식이 아닙니다. 크기는 32,768바이트여야 합니다.');
     return { kind: 'file', name: file.name, data: new Uint8Array(await file.arrayBuffer()) };
@@ -117,7 +121,8 @@ function App() {
     if (!desktop && entries.some(item => item.webkitGetAsEntry?.()?.isDirectory)) {
       setError('웹 버전에서는 폴더를 열 수 없습니다. 세이브 파일 하나를 선택해주세요.'); return;
     }
-    void run(() => desktop ? desktop.openDroppedFile(files[0]) : browserFile(files[0]));
+    if (desktop?.onNativeDrop) return;
+    void run(() => desktop?.openDroppedFile ? desktop.openDroppedFile(files[0]) : browserFile(files[0]));
   }
   function chooseFile() {
     if (desktop) void run(() => desktop.chooseFile());
@@ -347,5 +352,9 @@ function App() {
   </main>;
 }
 
-initializeLanguage();
-createRoot(document.getElementById('root')!).render(<App />);
+async function start() {
+  initializeLanguage();
+  if (import.meta.env.MODE === 'tauri') await (await import('./tauri')).install();
+  createRoot(document.getElementById('root')!).render(<App />);
+}
+void start();

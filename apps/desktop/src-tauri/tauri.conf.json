@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "FQ4R Save Editor",
+  "identifier": "com.corpseplay.fq4r-editor",
+  "version": "../../../package.json",
+  "build": {
+    "beforeDevCommand": "npm run dev -w @fq4r-editor/web -- --mode tauri",
+    "devUrl": "http://127.0.0.1:5174",
+    "beforeBuildCommand": "npm run build -w @fq4r-editor/web -- --mode tauri",
+    "frontendDist": "../../web/dist-tauri"
+  },
+  "app": {
+    "windows": [{
+      "create": false,
+      "title": "FQ4R Save Editor",
+      "width": 1200, "height": 850, "minWidth": 720, "minHeight": 580,
+      "backgroundColor": "#0E0D11"
+    }],
+    "security": {
+      "capabilities": [{
+        "identifier": "editor",
+        "windows": ["main"],
+        "permissions": ["core:event:allow-listen","core:event:allow-unlisten"]
+      }]
+    }
+  },
+  "bundle": {
+    "icon": ["../build/icon.ico", "../../web/public/android-chrome-512x512.png"],
+    "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" } }
+  }
+}

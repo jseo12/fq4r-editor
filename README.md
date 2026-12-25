@@ -89,12 +89,29 @@ npm run dev:desktop
 ```
 
 ```powershell
-npm run build             # 타입 검사와 웹·데스크톱 빌드
-npm run start:desktop     # 빌드된 데스크톱 앱 실행
-npm run package:desktop   # Windows x64 앱 폴더: release/win-unpacked/
+npm run build:app         # 타입 검사, 웹과 Electron 코드 빌드
+npm run start:desktop     # 빌드한 Electron 앱 실행
+npm run dev:tauri         # Rust 개발 환경에서 Tauri 실행
 ```
 
-Electron 런타임 준비 명령은 `npm run setup:desktop`이며, 해당 명령의 다운로드 캐시는 `.cache/electron/`에 저장합니다. 패키징 결과는 단일 EXE가 아닌 앱 폴더이므로 배포 시 폴더 전체가 필요합니다. 웹 빌드 결과는 `apps/web/dist/`에 생성됩니다.
+## 데스크톱 배포판 만들기
+
+[빌드 환경과 플랫폼별 명령](docs/DESKTOP_BUILD.ko.md)을 참고해 필요한 도구를 설치한 뒤 저장소 루트에서 실행합니다.
+
+```sh
+npm ci
+npm run build
+```
+
+`npm run build`는 현재 OS와 Node.js 아키텍처에 맞는 배포판을 모두 만듭니다. Windows에서는 Tauri 기본 ZIP, WebView2 포함 ZIP, Electron ZIP을 만듭니다. macOS와 Linux에서는 Tauri와 Electron을 각각 빌드합니다.
+
+| 배포판 | Windows x64 파일명 | 저장 위치 |
+|---|---|---|
+| Tauri 기본 | `fq4r-editor-v1.3.0-alpha.5-windows-x64.zip` | `release/tauri/` |
+| Tauri WebView2 포함 | `fq4r-editor-v1.3.0-alpha.5-windows-x64-webview2.zip` | `release/tauri/` |
+| Electron | `fq4r-editor-v1.3.0-alpha.5-windows-x64-electron.zip` | `release/` |
+
+WebView2가 설치된 Windows에서는 기본 ZIP을 권장합니다. 포함본과 Electron은 압축을 풀고 실행 파일과 나머지 폴더를 함께 유지하세요. [Tauri 구현 및 검증 결과](docs/TAURI_DESKTOP.ko.md)도 참고하세요.
 
 ## Production 빌드와 배포
 
@@ -118,90 +135,11 @@ npm run preview -w @fq4r-editor/web
 
 이 명령은 빌드 결과 확인용이며 실제 운영 서버는 호스팅 서비스나 별도 정적 웹 서버를 사용합니다. `index.html`을 파일 탐색기에서 직접 여는 대신 HTTP 서버로 확인해주세요.
 
-### Windows 데스크톱 배포용 빌드
-
-Windows에서 실행합니다.
-
-```powershell
-npm ci
-npm run package:desktop:x64   # 64비트
-npm run package:desktop:x86   # 32비트
-npm run package:desktop:arm64 # Windows ARM64
-# 또는 Windows 세 아키텍처를 모두 생성
-npm run package:desktop:all
-```
-
-Electron 런타임 준비, 타입 검사, 웹·데스크톱 코드 빌드, electron-builder 패키징을 순서대로 수행합니다. 런타임과 패키징 구성 요소의 최초 준비에는 인터넷 연결이 필요할 수 있습니다.
-
-x64 결과는 **`release/win-unpacked/`**, x86 결과는 **`release/win-ia32-unpacked/`**, arm64 결과는 **`release/win-arm64-unpacked/`**입니다. 각 폴더의 실행 파일은 **`fq4r-editor.exe`**입니다. `package:desktop`은 기본적으로 x64를 만듭니다.
-
-x64·arm64는 프로젝트의 Electron 45.1.0을 사용하고 x86만 Electron 43.8.4로 패키징합니다. Electron 44 이상은 공식 Windows ia32 바이너리를 제공하지 않으며, 마지막 32비트 지원 계열인 Electron 43의 지원 종료 예정은 2027년 1월입니다. [공식 안내](https://www.electronjs.org/blog/electron-43-0). 개발용 Electron 의존성은 변경하지 않습니다. EXE와 함께 DLL·리소스가 필요하므로 배포할 때는 **폴더 전체를 ZIP으로 압축**합니다. 사용자는 압축을 풀고 EXE를 실행하며 Node.js나 npm을 별도로 설치할 필요가 없습니다.
-
-```powershell
-Compress-Archive -Path .\release\win-unpacked\* -DestinationPath .\release\fq4r-editor-v1.3.0-alpha.5-windows-x64.zip -Force
-```
-
-위 ZIP 이름은 x64 예시입니다. x86은 `win-ia32-unpacked` 폴더 전체를 `fq4r-editor-v1.3.0-alpha.5-windows-x86.zip`으로 압축합니다. Windows arm64는 `win-arm64-unpacked` 폴더 전체를 `fq4r-editor-v1.3.0-alpha.5-windows-arm64.zip`으로 압축합니다. 현재 설정은 앱 폴더 생성(`--dir`)이며 설치 프로그램이나 단일 실행 파일은 생성하지 않습니다.
-
-데스크톱 패키지의 Electron 언어 리소스는 한국어(`ko`), 일본어(`ja`), 영어(`en-US`, `en-GB`)만 포함합니다. 에디터 화면 언어는 상단 언어 선택에서 별도로 설정합니다. 그 외 Chromium 리소스·그래픽 DLL·라이선스 고지는 유지합니다.
-
-Windows 아이콘은 `apps/desktop/build/icon.ico`를 사용합니다. 실행 파일의 아이콘과 BrowserWindow의 창 아이콘에 함께 적용되며, `dev:desktop`에서도 같은 아이콘을 사용합니다. 변경 후에는 실행 중인 앱을 종료하고 다시 빌드·실행해주세요. EXE에 새 아이콘이 들어 있는데 탐색기에서만 예전 아이콘이 보이면, 다른 폴더에 복사해 확인하여 Windows 표시 캐시 문제인지 구분할 수 있습니다.
-
-`npm run build:desktop`은 Electron main/preload 코드만 빌드합니다. 배포 가능한 Windows 앱을 만들 때는 `npm run package:desktop`을 사용해야 웹 화면과 Electron 런타임까지 함께 포함됩니다.
-
-### macOS 데스크톱 배포용 빌드
-
-macOS에서 Node.js 24와 npm을 준비한 후 실행합니다. Windows에서 macOS 패키징을 검증할 수는 없으며 GitHub Actions의 macOS 러너에서도 빌드할 수 있습니다.
-
-```sh
-npm ci
-npm run package:desktop:mac:x64     # Intel Mac
-npm run package:desktop:mac:arm64   # Apple Silicon
-# 또는 두 아키텍처를 순차 빌드
-npm run package:desktop:mac:all
-```
-
-결과는 `release/fq4r-editor-v1.3.0-alpha.5-macos-x64.zip`, `release/fq4r-editor-v1.3.0-alpha.5-macos-arm64.zip`입니다. ZIP 안의 `.app`을 꺼내 Applications 폴더로 이동합니다. Intel과 Apple Silicon은 별도 패키지이며 Universal 바이너리는 아닙니다. Windows의 32비트 호환용 버전과 달리 양쪽 모두 프로젝트 기본 Electron 45.1.0을 사용합니다.
-
-macOS 아이콘은 기존 512px 아이콘에서 패키징 도구가 변환합니다. 현재 서명·Apple 공증 인증서는 설정하지 않았으므로, 배포한 앱을 실행할 때 Gatekeeper의 개발자 확인 경고가 나올 수 있습니다. 일반 배포용 서명·공증은 별도로 준비해야 합니다. 실제 macOS 실행은 macOS에서 추가 확인이 필요합니다.
-
-### Linux 데스크톱 배포용 빌드
-
-Linux에서 Node.js 24와 npm을 준비하여 실행합니다. x64와 arm64 모두 프로젝트 기본 Electron 45.1.0을 사용하며 armv7l 빌드는 제공하지 않습니다.
-
-```sh
-npm ci
-npm run package:desktop:linux:x64
-npm run package:desktop:linux:arm64
-# 두 아키텍처를 순차 빌드
-npm run package:desktop:linux:all
-```
-
-결과는 `release/fq4r-editor-v1.3.0-alpha.5-linux-x64.tar.gz`, `release/fq4r-editor-v1.3.0-alpha.5-linux-arm64.tar.gz`입니다. 실행 권한과 심볼릭 링크가 유지되도록 `tar -xzf 파일명.tar.gz`로 압축을 풀고 내부 `fq4r-editor` 실행 파일을 사용합니다. Node.js 설치는 필요 없지만 Linux의 GUI 환경과 Electron 런타임이 요구하는 시스템 라이브러리는 필요합니다. 모든 배포판·기기에서 실행을 검증한 것은 아니며, arm64 결과물은 해당 아키텍처의 기기에서 확인해야 합니다.
-
-현재 형식은 설치 프로그램이나 AppImage가 아닌 앱 폴더 전체를 담은 tar.gz입니다. GitHub Actions의 Ubuntu 러너에서도 두 아키텍처를 패키징하고 ELF 아키텍처와 압축 파일 무결성을 검사합니다. 이는 실제 GUI 실행 검증과는 별개입니다.
-
 ## GitHub Actions 자동 빌드
 
-[build.yml](.github/workflows/build.yml)을 저장소에 커밋·푸시하면 다음 조건에서 실행됩니다.
+[Build](.github/workflows/build.yml)는 `v*` 태그 푸시, `main` 대상 PR, 수동 실행에서 웹과 데스크톱을 빌드합니다. 브랜치 푸시 자체로는 빌드하지 않습니다. 다만 `main` 대상 PR이 열려 있는 브랜치에 커밋을 추가하면 PR 업데이트로 빌드가 실행됩니다. [Tauri 워크플로](.github/workflows/tauri.yml)는 Build에서 호출하며 별도로 수동 실행할 수도 있습니다.
 
-- `main` 브랜치 푸시
-- `v*` 태그 푸시(예: `v1.3.0-alpha.5`)
-- `main` 대상 Pull Request
-- GitHub의 **Actions → Build → Run workflow** 수동 실행
-
-Node.js 24로 타입 검사·단위 테스트를 수행하고 웹·Windows x64/x86/arm64·macOS x64/arm64·Linux x64/arm64 앱을 각각 빌드합니다. 성공한 실행의 **Artifacts**에서 다음 파일을 내려받을 수 있습니다. 이름의 버전은 루트 `package.json`을 사용합니다.
-
-- `fq4r-editor-v1.3.0-alpha.5-web`: 정적 호스팅에 업로드할 웹 빌드 전체
-- `fq4r-editor-v1.3.0-alpha.5-windows-x64`: Windows 64비트 앱 전체
-- `fq4r-editor-v1.3.0-alpha.5-windows-x86`: Windows 32비트 앱 전체
-- `fq4r-editor-v1.3.0-alpha.5-windows-arm64`: Windows ARM64 앱 전체
-- `fq4r-editor-v1.3.0-alpha.5-macos-x64`: Intel Mac 배포용 ZIP
-- `fq4r-editor-v1.3.0-alpha.5-macos-arm64`: Apple Silicon 배포용 ZIP
-- `fq4r-editor-v1.3.0-alpha.5-linux-x64`: Linux x64 배포용 tar.gz
-- `fq4r-editor-v1.3.0-alpha.5-linux-arm64`: Linux arm64 배포용 tar.gz
-
-웹·Windows는 폴더를 직접 Artifact로 업로드하므로 ZIP이 중첩되지 않습니다. macOS는 앱의 실행 권한과 심볼릭 링크 보존을 위해 배포용 ZIP을 업로드합니다. 따라서 macOS Artifact ZIP 안에는 `.app`이 들어 있는 배포용 ZIP이 있으며, 실제 배포에는 안쪽 ZIP을 사용합니다. Linux Artifact도 권한·링크 보존을 위해 배포용 tar.gz를 포함하며 실제 배포에는 이 tar.gz를 사용합니다. 보관 기간은 14일입니다. 웹 자동 배포나 GitHub Release 생성·첨부는 수행하지 않습니다. 실제 Electron 창과 브라우저 UI 테스트는 이 빌드 워크플로에 포함하지 않습니다.
+모든 작업이 성공하면 **Actions → Build → 해당 실행 → Artifacts**에서 웹 1개와 데스크톱 17개를 받습니다. 데스크톱은 Windows 9개, macOS 4개, Linux 4개입니다. 압축 파일은 14일간 보관하며 GitHub Release 게시와 웹 배포는 별도입니다.
 
 ## 테스트
 
@@ -212,15 +150,16 @@ npm run test:e2e          # Microsoft Edge 기반 UI 테스트
 npm run test:desktop      # 실제 Electron 창 통합 테스트
 ```
 
-UI 테스트는 Windows의 Microsoft Edge를 사용합니다. 일반 UI 테스트에서 데스크톱 파일 선택·저장 연결은 테스트용 대역으로 검증합니다. 실제 Electron 테스트는 `npm run setup:desktop`과 `npm run build`를 먼저 실행한 후 별도로 수행합니다. 테스트는 임시 폴더와 합성 세이브를 사용합니다.
+UI 테스트는 Windows의 Microsoft Edge를 사용합니다. 일반 UI 테스트에서 데스크톱 파일 선택·저장 연결은 테스트용 대역으로 검증합니다. 실제 Electron 테스트는 `npm run setup:desktop`과 `npm run build:app`을 먼저 실행한 후 별도로 수행합니다. 테스트는 임시 폴더와 합성 세이브를 사용합니다.
 
-단위 테스트와 브라우저 UI 테스트·빌드를 확인했습니다. 현재 자동화 환경에서는 실제 Electron 테스트가 시간 초과로 완료되지 않았으므로, 일반 Windows 사용자 세션에서 추가 확인이 필요합니다.
+단위 테스트와 브라우저 UI 테스트·빌드를 확인했습니다. 현재 자동화 환경에서는 Windows 폴더 권한으로 Electron 실행이 차단되어, 일반 Windows 사용자 세션에서 추가 확인이 필요합니다.
 
 ## 프로젝트 구조
 
 ```text
 apps/web/                 React + Vite 편집 화면과 정적 에셋
 apps/desktop/             Electron main/preload와 로컬 파일 서비스
+apps/desktop/src-tauri/   Tauri 설정과 Rust 파일 서비스
 packages/save-core/       공통 검증·편집 로직과 데이터 테이블
 docs/                     세이브 형식과 기능 설명
 tests/                    단위 테스트와 Playwright UI 테스트

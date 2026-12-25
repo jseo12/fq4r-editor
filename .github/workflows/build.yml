@@ -2,7 +2,6 @@ name: Build
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
   pull_request:
     branches: [main]
@@ -16,6 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tauri:
+    uses: ./.github/workflows/tauri.yml
+
   web:
     name: Web
     runs-on: ubuntu-latest
@@ -52,7 +54,7 @@ jobs:
           retention-days: 14
 
   desktop:
-    name: Windows ${{ matrix.arch }}
+    name: Electron Windows ${{ matrix.arch }}
     strategy:
       fail-fast: false
       matrix:
@@ -82,7 +84,7 @@ jobs:
       - name: Run unit tests
         run: npm test
       - name: Package production desktop
-        run: npm run package:desktop:${{ matrix.arch }}
+        run: npm run package:electron:${{ matrix.arch }}
       - name: Check packaged executable
         shell: pwsh
         run: |
@@ -109,16 +111,16 @@ jobs:
         run: |
           $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
           "version=$version" >> $env:GITHUB_OUTPUT
-      - name: Upload Windows app
-        uses: actions/upload-artifact@v6
+      - name: Upload Windows Electron app
+        uses: actions/upload-artifact@v7
         with:
-          name: fq4r-editor-v${{ steps.version.outputs.version }}-windows-${{ matrix.arch }}
-          path: ${{ matrix.output }}/
+          archive: false
+          path: release/fq4r-editor-v${{ steps.version.outputs.version }}-windows-${{ matrix.arch }}-electron.zip
           if-no-files-found: error
           retention-days: 14
 
   macos:
-    name: macOS ${{ matrix.arch }}
+    name: Electron macOS ${{ matrix.arch }}
     runs-on: macos-latest
     timeout-minutes: 30
     strategy:
@@ -143,7 +145,7 @@ jobs:
       - name: Run unit tests
         run: npm test
       - name: Package production macOS app
-        run: npm run package:desktop:mac:${{ matrix.arch }}
+        run: npm run package:electron:mac:${{ matrix.arch }}
       - name: Validate app and archive
         shell: bash
         env:
@@ -155,23 +157,22 @@ jobs:
           actual=$(lipo -archs "$app/Contents/MacOS/$executable")
           test "$actual" = "$EXPECTED_ARCH"
           version=$(node -p "require('./package.json').version")
-          unzip -t "release/fq4r-editor-v${version}-macos-${{ matrix.arch }}.zip"
+          unzip -t "release/fq4r-editor-v${version}-mac-${{ matrix.arch }}-electron.zip"
       - name: Read project version
         id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       # Archive the app first so macOS executable permissions and symlinks survive upload.
       # macOS 실행 권한과 심볼릭 링크를 보존하기 위해 앱을 먼저 압축합니다.
-      - name: Upload macOS app
-        uses: actions/upload-artifact@v6
+      - name: Upload macOS Electron app
+        uses: actions/upload-artifact@v7
         with:
-          name: fq4r-editor-v${{ steps.version.outputs.version }}-macos-${{ matrix.arch }}
-          path: release/fq4r-editor-v${{ steps.version.outputs.version }}-macos-${{ matrix.arch }}.zip
-          compression-level: 0
+          archive: false
+          path: release/fq4r-editor-v${{ steps.version.outputs.version }}-mac-${{ matrix.arch }}-electron.zip
           if-no-files-found: error
           retention-days: 14
 
   linux:
-    name: Linux ${{ matrix.arch }}
+    name: Electron Linux ${{ matrix.arch }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -197,7 +198,7 @@ jobs:
       - name: Run unit tests
         run: npm test
       - name: Package production Linux app
-        run: npm run package:desktop:linux:${{ matrix.arch }}
+        run: npm run package:electron:linux:${{ matrix.arch }}
       - name: Validate executable and archive
         shell: bash
         env:
@@ -215,17 +216,16 @@ jobs:
           }
           NODE
           version=$(node -p "require('./package.json').version")
-          tar -tzf "release/fq4r-editor-v${version}-linux-${{ matrix.arch }}.tar.gz" > /dev/null
+          tar -tzf "release/fq4r-editor-v${version}-linux-${{ matrix.arch }}-electron.tar.gz" > /dev/null
       - name: Read project version
         id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       # Tar preserves Linux executable permissions and symlinks inside the artifact.
       # tar 파일로 Linux 실행 권한과 심볼릭 링크를 보존합니다.
-      - name: Upload Linux app
-        uses: actions/upload-artifact@v6
+      - name: Upload Linux Electron app
+        uses: actions/upload-artifact@v7
         with:
-          name: fq4r-editor-v${{ steps.version.outputs.version }}-linux-${{ matrix.arch }}
-          path: release/fq4r-editor-v${{ steps.version.outputs.version }}-linux-${{ matrix.arch }}.tar.gz
-          compression-level: 0
+          archive: false
+          path: release/fq4r-editor-v${{ steps.version.outputs.version }}-linux-${{ matrix.arch }}-electron.tar.gz
           if-no-files-found: error
           retention-days: 14

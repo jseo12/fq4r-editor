@@ -9,9 +9,11 @@
   "scripts": {
     "package": "electron-builder --win --dir",
     "package:mac": "electron-builder --mac zip",
-    "package:linux": "electron-builder --linux tar.gz"
+    "package:linux": "electron-builder --linux tar.gz",
+    "tauri": "tauri"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
     "electron-builder": "26.18.0"
   },
   "build": {
@@ -46,14 +48,14 @@
       "target": "zip",
       "icon": "../web/public/android-chrome-512x512.png",
       "category": "public.app-category.utilities",
-      "artifactName": "fq4r-editor-v${version}-macos-${arch}.${ext}"
+      "artifactName": "fq4r-editor-v${version}-mac-${arch}-electron.zip"
     },
     "linux": {
       "target": "tar.gz",
       "icon": "../web/public/android-chrome-512x512.png",
       "category": "Utility",
       "executableName": "fq4r-editor",
-      "artifactName": "fq4r-editor-v${version}-linux-${arch}.${ext}"
+      "artifactName": "fq4r-editor-v${version}-linux-${arch}-electron.tar.gz"
     }
   },
   "type": "module"

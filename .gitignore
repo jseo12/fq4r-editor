@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-tauri/
 release/
 .cache/
 playwright-report/
@@ -17,3 +18,6 @@ Thumbs.db
 samples/
 __pycache__/
 *.py[cod]
+/apps/desktop/src-tauri/target/
+/apps/desktop/src-tauri/gen/
+/apps/desktop/src-tauri/WebView2-*/

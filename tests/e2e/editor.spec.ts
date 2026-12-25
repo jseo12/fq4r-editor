@@ -1360,12 +1360,17 @@ test('web: member selection swaps slots across three panes and character lists r
     await expect(thirdTable.locator('tbody [data-column="ID"]')).toHaveText(['230', '241']);
     await second.getByRole('combobox', { name: '제2부대 부대 필터', exact: true }).selectOption('all');
     await second.getByRole('row', { name: /제2부대 NO 7 / }).click();
-    await rows.nth(1).click(); await secondTable.locator('tbody tr').nth(1).click();
+    // Wait for the delayed single-click selection before checking deselection.
+    await rows.nth(1).click();
+    await expect(rows.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await secondTable.locator('tbody tr').nth(1).click();
     await expect(modal.locator('.roster-member-row[aria-selected="true"]')).toHaveCount(0);
     await expect(current.locator('tbody [data-column="ID"]')).toHaveText(['231', '220', '639']);
     await second.getByRole('combobox', { name: '제2부대 캐릭터 필터', exact: true }).selectOption('characters');
     const pool = second.getByRole('table');
-    await pool.locator('tbody tr').nth(240).click(); await pool.locator('tbody tr').nth(241).click();
+    await pool.locator('tbody tr').nth(240).click();
+    await expect(pool.locator('tbody tr').nth(240)).toHaveAttribute('aria-selected', 'true');
+    await pool.locator('tbody tr').nth(241).click();
     await expect(modal.locator('.roster-member-row[aria-selected="true"]')).toHaveCount(0);
     await expect(current.locator('tbody [data-column="ID"]')).toHaveText(['231', '220', '639']);
     await rows.nth(2).click(); await pool.locator('tbody tr').nth(250).click();
@@ -2178,14 +2183,14 @@ test('web: i18n detects three supported languages, preserves edits, and translat
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('.drop-copy')).toContainText('click to select a file');
     await page.getByLabel('Select save file', { exact: true }).setInputFiles({ name: 'languages.dat', mimeType: 'application/octet-stream', buffer: save() });
-    await expect(page.getByRole('navigation', { name: 'Editor views' }).getByRole('button')).toHaveText(['Overview', 'Characters', 'Troops', 'Items', 'Magic', 'Power rankings']);
+    await expect(page.getByRole('navigation', { name: 'Editor views' }).getByRole('button')).toHaveText(['Overview', 'Characters', 'Troops', 'Items', 'Magic', 'Power rankings', 'Kill Rankings']);
     await page.getByLabel('Playtime', { exact: true }).fill('42');
     await page.getByLabel('Difficulty', { exact: true }).selectOption('처음');
     await language.selectOption('ja');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await expect(page.getByLabel('プレイ時間', { exact: true })).toHaveValue('42');
     await expect(page.getByLabel('難易度', { exact: true })).toHaveValue('처음');
-    await expect(page.getByRole('navigation', { name: '編集タブ' }).getByRole('button')).toHaveText(['概要', 'キャラクター', '部隊', 'アイテム', '魔法', 'パワーランキング']);
+    await expect(page.getByRole('navigation', { name: '編集タブ' }).getByRole('button')).toHaveText(['概要', 'キャラクター', '部隊', 'アイテム', '魔法', 'パワーランキング', '討伐ランキング']);
     await page.getByRole('button', { name: 'キャラクター', exact: true }).click();
     await expect(page.getByRole('combobox', { name: 'キャラクター表示範囲', exact: true })).toHaveValue('named');
     await page.getByRole('row', { name: 'アレスを編集', exact: true }).click();

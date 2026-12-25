@@ -149,7 +149,7 @@ ID는 영문 소문자로 시작하는 영문 소문자·숫자·하이픈 조�
 
 ```powershell
 npm run typecheck
-npm run build
+npm run build:app
 npm run test:e2e -- --grep "color themes persist|theme selection handles"
 ```
 

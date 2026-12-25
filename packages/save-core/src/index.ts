@@ -300,7 +300,8 @@ export type DesktopBridge = {
   onSaveChanged(listener: (id: string) => void): () => void;
   chooseFile(): Promise<InputResult | null>;
   chooseFolder(): Promise<InputResult | null>;
-  openDroppedFile(file: File): Promise<InputResult>;
+  openDroppedFile?(file: File): Promise<InputResult>;
+  onNativeDrop?(listener: (open: () => Promise<InputResult | null>) => void): () => void;
   restoreFolder(): Promise<InputResult | null>;
   loadSave(id: string): Promise<{ name: string; data: Uint8Array; saveId?: string }>;
   saveFileAs(id: string, data: Uint8Array): Promise<{ name: string; saveId: string } | null>;
