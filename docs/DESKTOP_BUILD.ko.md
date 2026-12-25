@@ -13,9 +13,9 @@ npm run build
 
 | 배포판 | 파일 위치와 이름 예시 | 실행 조건 |
 |---|---|---|
-| Tauri 기본 | `release/tauri/fq4r-editor-v1.3.0-alpha.5-windows-x64.zip` | Windows에 WebView2 설치 |
-| Tauri WebView2 포함 | `release/tauri/fq4r-editor-v1.3.0-alpha.5-windows-x64-webview2.zip` | 압축을 풀고 EXE와 런타임 폴더를 함께 유지 |
-| Electron | `release/fq4r-editor-v1.3.0-alpha.5-windows-x64-electron.zip` | 압축을 풀고 DLL과 리소스를 포함한 전체 폴더 유지 |
+| Tauri 기본 | `release/tauri/fq4r-editor-v1.4.0-alpha.6-windows-x64.zip` | Windows에 WebView2 설치 |
+| Tauri WebView2 포함 | `release/tauri/fq4r-editor-v1.4.0-alpha.6-windows-x64-webview2.zip` | 압축을 풀고 EXE와 런타임 폴더를 함께 유지 |
+| Electron | `release/fq4r-editor-v1.4.0-alpha.6-windows-x64-electron.zip` | 압축을 풀고 DLL과 리소스를 포함한 전체 폴더 유지 |
 
 개발용 웹과 Electron 코드만 필요하면 `npm run build:app`을 실행한다. 정적 웹만 필요하면 `npm run build:web`을 사용한다. 두 명령은 Rust를 요구하지 않는다.
 

@@ -1,6 +1,6 @@
 [package]
 name = "fq4r-editor"
-version = "1.3.0-alpha.5"
+version = "1.4.0-alpha.6"
 edition = "2021"
 [dependencies]
 tauri = { version = "=2.13.1", features = [] }

@@ -1,6 +1,6 @@
 # FQ4R Save Editor
 
-FQ4R Save Editor **v1.3.0-alpha.5** — 퍼스트 퀸 4 Windows 리메이크판의 세이브 파일 에디터입니다.
+FQ4R Save Editor **v1.4.0-alpha.6** — 퍼스트 퀸 4 Windows 리메이크판의 세이브 파일 에디터입니다.
 
 웹 브라우저에서 사용하거나 Windows·macOS·Linux용 Tauri 또는 Electron 앱으로 실행할 수 있습니다. 세이브 파일은 기기 안에서만 처리하며 서버로 전송하지 않습니다. DOS판 FQ4의 세이브 형식은 지원하지 않습니다.
 
@@ -125,9 +125,9 @@ npm run build
 
 | 배포판 | Windows x64 파일명 | 저장 위치 |
 |---|---|---|
-| Tauri 기본 | `fq4r-editor-v1.3.0-alpha.5-windows-x64.zip` | `release/tauri/` |
-| Tauri WebView2 포함 | `fq4r-editor-v1.3.0-alpha.5-windows-x64-webview2.zip` | `release/tauri/` |
-| Electron | `fq4r-editor-v1.3.0-alpha.5-windows-x64-electron.zip` | `release/` |
+| Tauri 기본 | `fq4r-editor-v1.4.0-alpha.6-windows-x64.zip` | `release/tauri/` |
+| Tauri WebView2 포함 | `fq4r-editor-v1.4.0-alpha.6-windows-x64-webview2.zip` | `release/tauri/` |
+| Electron | `fq4r-editor-v1.4.0-alpha.6-windows-x64-electron.zip` | `release/` |
 
 [Tauri 구현 및 검증 결과](docs/TAURI_DESKTOP.ko.md)에서 플랫폼별 검증 범위를 확인할 수 있습니다.
 

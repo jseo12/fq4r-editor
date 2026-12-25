@@ -1,7 +1,7 @@
 {
   "name": "@fq4r-editor/web",
   "private": true,
-  "version": "1.3.0-alpha.5",
+  "version": "1.4.0-alpha.6",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -9,7 +9,7 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
-    "@fq4r-editor/save-core": "1.3.0-alpha.5",
+    "@fq4r-editor/save-core": "1.4.0-alpha.6",
     "@tauri-apps/api": "2.13.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
