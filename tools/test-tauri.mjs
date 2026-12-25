@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { access, mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises';
+import { prepareRuntime } from './webview2.mjs';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -8,6 +9,14 @@ import assert from 'node:assert/strict';
 import { validateSave } from '../packages/save-core/src/index.ts';
 
 const exe = resolve(process.argv[2] ?? 'apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/fq4r-editor.exe');
+const env = { ...process.env };
+if (env.FQ4R_TEST_FIXED_RUNTIME) {
+  const crate = resolve('apps/desktop/src-tauri');
+  const folder = await prepareRuntime(process.cwd(), crate, env.FQ4R_TEST_FIXED_RUNTIME);
+  env.WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = join(crate, folder);
+  await access(join(crate, folder, 'msedgewebview2.exe'));
+  console.log('Testing with', folder);
+}
 const dir = await mkdtemp(join(tmpdir(), 'fq4r-tauri-'));
 const folder = join(dir, '테스트');
 const profile = join(dir, 'webview');
@@ -29,20 +38,28 @@ await writeFile(save, data);
 await writeFile(join(dir, 'settings.json'), JSON.stringify({ gameFolder: folder }));
 const app = spawn(exe, [], {
   windowsHide: true, stdio: 'inherit',
-  env: { ...process.env, FQ4R_TEST_USER_DATA: dir, WEBVIEW2_USER_DATA_FOLDER: profile,
+  env: { ...env, FQ4R_TEST_USER_DATA: dir, WEBVIEW2_USER_DATA_FOLDER: profile,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0' +
       (process.env.FQ4R_TEST_SOFTWARE_RENDERING ? ' --disable-gpu --single-process --in-process-gpu' : '') },
 });
 let browser;
 try {
   let port;
-  for (let i = 0; i < 100; ++i) {
+  const portFile = join(profile, 'EBWebView', 'DevToolsActivePort');
+  const deadline = Date.now() + 60000;
+  while (Date.now() < deadline) {
     if (app.exitCode !== null) throw new Error('App exited with code ' + app.exitCode);
-    port = await readFile(join(profile, 'EBWebView', 'DevToolsActivePort'), 'utf8').catch(() => '');
-    if (port) break;
+    port = await readFile(portFile, 'utf8').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return '';
+    });
+    if (/^\d+\s/.test(port)) break;
     await delay(200);
   }
-  assert(port, 'WebView2 debugging endpoint unavailable');
+  if (!/^\d+\s/.test(port)) {
+    const entries = await readdir(profile).catch(error => [error.code]);
+    throw new Error(`WebView2 startup timed out after 60s. Expected ${portFile}. Profile entries: ${entries.join(', ')}. App PID: ${app.pid}`);
+  }
   await delay(1200);
   browser = await chromium.connectOverCDP('http://127.0.0.1:' + port.split(/\s/)[0]);
   const context = browser.contexts()[0];
