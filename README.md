@@ -2,7 +2,21 @@
 
 FQ4R Save Editor **v1.3.0-alpha.5** — 퍼스트 퀸 4 Windows 리메이크판의 세이브 파일 에디터입니다.
 
-웹 브라우저와 Windows·macOS·Linux 데스크톱 앱을 대상으로 합니다. 세이브 파일은 기기 안에서만 처리하며 서버로 전송하지 않습니다. DOS판 FQ4의 세이브 형식은 지원하지 않습니다.
+웹 브라우저에서 사용하거나 Windows·macOS·Linux용 Tauri 또는 Electron 앱으로 실행할 수 있습니다. 세이브 파일은 기기 안에서만 처리하며 서버로 전송하지 않습니다. DOS판 FQ4의 세이브 형식은 지원하지 않습니다.
+
+## 데스크톱 배포판 선택
+
+Windows에 WebView2가 설치되어 있다면 **Tauri 기본판**을 권장합니다. 운영체제와 CPU에 맞는 파일을 고른 뒤 압축을 풀어 실행하세요. 세 배포판은 같은 편집 화면과 세이브 편집 기능을 제공합니다.
+
+| 배포판 | Windows x64 파일명 끝부분 | ZIP 크기 | 선택 기준 |
+|---|---|---:|---|
+| Tauri 기본 | `-windows-x64.zip` | 4.19 MiB | PC에 설치된 WebView2를 사용합니다. |
+| Tauri WebView2 포함 | `-windows-x64-webview2.zip` | 421.79 MiB | WebView2를 따로 설치하기 어려울 때 선택하세요. |
+| Electron | `-windows-x64-electron.zip` | 142.06 MiB | Tauri 실행에 문제가 있거나 기존 Electron 앱을 계속 사용할 때 선택하세요. |
+
+크기는 [v1.2.2-alpha.5 개발 빌드 실측값](docs/TAURI_DESKTOP.ko.md)입니다. WebView2 포함판과 Electron은 실행 파일과 함께 압축을 푼 폴더 전체를 유지하세요.
+
+macOS와 Linux에서는 Tauri 기본판과 Electron 중에서 선택합니다. Tauri는 macOS에서 시스템 WebKit을 사용하며 Linux에서는 GTK 3과 WebKitGTK 4.1이 필요합니다. [플랫폼별 실행 조건과 빌드 방법](docs/DESKTOP_BUILD.ko.md)을 참고하세요.
 
 ## 주요 기능
 
@@ -13,6 +27,10 @@ FQ4R Save Editor **v1.3.0-alpha.5** — 퍼스트 퀸 4 Windows 리메이크판�
 | 부대 | 국가·소속·현재 위치·POWER 표시, 부대 정보 편집, 최대 5단 부대 편성과 부대원 교환·이동 |
 | 아이템 | 슬롯 추가·삭제·드래그 정렬, 수량·감정 여부 편집, 수량 매크로와 AI추천정렬 |
 | 마법 | 직업별 마법 5개 슬롯 편집·삭제·리셋 |
+| [파워랭킹](docs/TROOP_POWER.ko.md#파워랭킹의-lv-99-power) | 현재 직업으로 LV 99까지 성장했을 때의 예상 최대 POWER 순위와 능력치 범위 확인 |
+| [처치랭킹](docs/SAVE_FORMAT_NOTES.ko.md#처치랭킹) | 적을 1명 이상 처치한 아군의 누적 처치 수 순위와 현재 능력치 확인 |
+
+처치랭킹은 캐릭터의 `히트(처치수)`를 기준으로 하며 사망하거나 포로가 된 아군도 포함합니다. 두 랭킹 모두 동점자는 공동 순위로 표시합니다. 예를 들어 공동 1위가 두 명이면 다음은 3위입니다.
 
 원래 데이터와 달라진 값은 노란색으로 강조합니다. 부대 편성 목록의 캐릭터를 더블 클릭하면 캐릭터 편집창을 열고, 해당 목록 순서로 이전·다음 캐릭터를 편집할 수 있습니다.
 
@@ -111,7 +129,7 @@ npm run build
 | Tauri WebView2 포함 | `fq4r-editor-v1.3.0-alpha.5-windows-x64-webview2.zip` | `release/tauri/` |
 | Electron | `fq4r-editor-v1.3.0-alpha.5-windows-x64-electron.zip` | `release/` |
 
-WebView2가 설치된 Windows에서는 기본 ZIP을 권장합니다. 포함본과 Electron은 압축을 풀고 실행 파일과 나머지 폴더를 함께 유지하세요. [Tauri 구현 및 검증 결과](docs/TAURI_DESKTOP.ko.md)도 참고하세요.
+[Tauri 구현 및 검증 결과](docs/TAURI_DESKTOP.ko.md)에서 플랫폼별 검증 범위를 확인할 수 있습니다.
 
 ## Production 빌드와 배포
 
@@ -148,9 +166,13 @@ npm test                 # 공통 편집 로직·검증·로컬 파일 서비스
 npm run typecheck        # TypeScript 타입 검사
 npm run test:e2e          # Microsoft Edge 기반 UI 테스트
 npm run test:desktop      # 실제 Electron 창 통합 테스트
+npm run test:tauri:rust   # Rust 파일 처리 테스트
+npm run test:tauri        # Windows x64 Tauri 앱 통합 테스트
 ```
 
 UI 테스트는 Windows의 Microsoft Edge를 사용합니다. 일반 UI 테스트에서 데스크톱 파일 선택·저장 연결은 테스트용 대역으로 검증합니다. 실제 Electron 테스트는 `npm run setup:desktop`과 `npm run build:app`을 먼저 실행한 후 별도로 수행합니다. 테스트는 임시 폴더와 합성 세이브를 사용합니다.
+
+Tauri 테스트에는 [Rust 및 플랫폼별 빌드 환경](docs/DESKTOP_BUILD.ko.md)이 필요합니다. Windows x64에서는 `npm run package:tauri:x64`로 기본판을 빌드한 뒤 `npm run test:tauri`로 폴더 복원, 드래그, 저장·백업과 외부 변경 감지를 확인합니다.
 
 단위 테스트와 브라우저 UI 테스트·빌드를 확인했습니다. 현재 자동화 환경에서는 Windows 폴더 권한으로 Electron 실행이 차단되어, 일반 Windows 사용자 세션에서 추가 확인이 필요합니다.
 
@@ -166,7 +188,7 @@ tests/                    단위 테스트와 Playwright UI 테스트
 tools/                    빌드·실행·테스트 도구
 ```
 
-프로젝트 버전은 루트와 각 워크스페이스의 `package.json`에 관리하며, 화면의 버전 표시는 루트 값을 사용합니다.
+버전을 올릴 때는 루트와 각 워크스페이스의 `package.json`, `apps/desktop/src-tauri/Cargo.toml`의 앱 버전을 맞추고 `package-lock.json`과 `apps/desktop/src-tauri/Cargo.lock`도 갱신합니다. 화면과 배포 파일명에는 루트 `package.json`의 버전을 사용합니다.
 
 ## 관련 문서와 글꼴
 
