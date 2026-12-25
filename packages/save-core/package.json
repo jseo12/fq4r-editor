@@ -1,6 +1,6 @@
 {
   "name": "@fq4r-editor/save-core",
-  "version": "1.4.0-alpha.6",
+  "version": "1.4.1-alpha.7",
   "private": true,
   "type": "module",
   "exports": {
