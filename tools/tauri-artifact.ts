@@ -11,7 +11,7 @@ export function targetFor(os: string, arch: string) {
 
 export function name(os: string, arch: string, variant?: string) {
   targetFor(os, arch);
-  if (variant && variant !== 'electron' && (os !== 'windows' || variant !== 'webview2')) throw new Error('Invalid desktop variant');
+  if (variant && variant !== 'electron') throw new Error('Invalid desktop variant');
   const suffix = variant ? '-' + variant : '';
   const extension = os === 'linux' ? '.tar.gz' : '.zip';
   return `fq4r-editor-v${project.version}-${os}-${arch}${suffix}${extension}`;

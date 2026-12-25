@@ -47,23 +47,10 @@ jobs:
           if ($bytes.Length -ge 100000000) { throw 'Executable exceeds size target' }
       - if: matrix.script == 'x64' || runner.os == 'Linux' || matrix.script == 'mac:arm64'
         run: cargo test --release --locked --target ${{ matrix.target }} --features tauri/custom-protocol --manifest-path apps/desktop/src-tauri/Cargo.toml
-      - if: matrix.script == 'x64'
-        run: npm run test:tauri
-      - name: Upload Tauri default
+      - name: Upload Tauri
         uses: actions/upload-artifact@v7
         with:
           path: release/tauri/*
-          archive: false
-          if-no-files-found: error
-          retention-days: 14
-      - name: Package Windows with WebView2 Fixed Version
-        if: runner.os == 'Windows'
-        run: npm run package:tauri:${{ matrix.script }}:webview2
-      - name: Upload Tauri with WebView2
-        if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v7
-        with:
-          path: release/tauri/*-webview2.zip
           archive: false
           if-no-files-found: error
           retention-days: 14

@@ -6,15 +6,14 @@ FQ4R Save Editor **v1.4.0-alpha.6** — 퍼스트 퀸 4 Windows 리메이크판�
 
 ## 데스크톱 배포판 선택
 
-Windows에 WebView2가 설치되어 있다면 **Tauri 기본판**을 권장합니다. 운영체제와 CPU에 맞는 파일을 고른 뒤 압축을 풀어 실행하세요. 세 배포판은 같은 편집 화면과 세이브 편집 기능을 제공합니다.
+Windows에 WebView2가 설치되어 있다면 **Tauri 기본판**을 권장합니다. 운영체제와 CPU에 맞는 파일을 고른 뒤 압축을 풀어 실행하세요. 두 배포판은 같은 편집 화면과 세이브 편집 기능을 제공합니다.
 
 | 배포판 | Windows x64 파일명 끝부분 | ZIP 크기 | 선택 기준 |
 |---|---|---:|---|
 | Tauri 기본 | `-windows-x64.zip` | 4.19 MiB | PC에 설치된 WebView2를 사용합니다. |
-| Tauri WebView2 포함 | `-windows-x64-webview2.zip` | 421.79 MiB | WebView2를 따로 설치하기 어려울 때 선택하세요. |
 | Electron | `-windows-x64-electron.zip` | 142.06 MiB | Tauri 실행에 문제가 있거나 기존 Electron 앱을 계속 사용할 때 선택하세요. |
 
-크기는 [v1.2.2-alpha.5 개발 빌드 실측값](docs/TAURI_DESKTOP.ko.md)입니다. WebView2 포함판과 Electron은 실행 파일과 함께 압축을 푼 폴더 전체를 유지하세요.
+크기는 [v1.2.2-alpha.5 개발 빌드 실측값](docs/TAURI_DESKTOP.ko.md)입니다. WebView2가 없다면 Electron을 선택하세요. Electron은 실행 파일과 함께 압축을 푼 폴더 전체를 유지하세요.
 
 macOS와 Linux에서는 Tauri 기본판과 Electron 중에서 선택합니다. Tauri는 macOS에서 시스템 WebKit을 사용하며 Linux에서는 GTK 3과 WebKitGTK 4.1이 필요합니다. [플랫폼별 실행 조건과 빌드 방법](docs/DESKTOP_BUILD.ko.md)을 참고하세요.
 
@@ -121,12 +120,11 @@ npm ci
 npm run build
 ```
 
-`npm run build`는 현재 OS와 Node.js 아키텍처에 맞는 배포판을 모두 만듭니다. Windows에서는 Tauri 기본 ZIP, WebView2 포함 ZIP, Electron ZIP을 만듭니다. macOS와 Linux에서는 Tauri와 Electron을 각각 빌드합니다.
+`npm run build`는 현재 OS와 Node.js 아키텍처에 맞는 배포판을 모두 만듭니다. Windows·macOS·Linux 모두 Tauri와 Electron을 각각 빌드합니다.
 
 | 배포판 | Windows x64 파일명 | 저장 위치 |
 |---|---|---|
 | Tauri 기본 | `fq4r-editor-v1.4.0-alpha.6-windows-x64.zip` | `release/tauri/` |
-| Tauri WebView2 포함 | `fq4r-editor-v1.4.0-alpha.6-windows-x64-webview2.zip` | `release/tauri/` |
 | Electron | `fq4r-editor-v1.4.0-alpha.6-windows-x64-electron.zip` | `release/` |
 
 [Tauri 구현 및 검증 결과](docs/TAURI_DESKTOP.ko.md)에서 플랫폼별 검증 범위를 확인할 수 있습니다.
@@ -157,7 +155,7 @@ npm run preview -w @fq4r-editor/web
 
 [Build](.github/workflows/build.yml)는 `v*` 태그 푸시, `main` 대상 PR, 수동 실행에서 웹과 데스크톱을 빌드합니다. 브랜치 푸시 자체로는 빌드하지 않습니다. 다만 `main` 대상 PR이 열려 있는 브랜치에 커밋을 추가하면 PR 업데이트로 빌드가 실행됩니다. [Tauri 워크플로](.github/workflows/tauri.yml)는 Build에서 호출하며 별도로 수동 실행할 수도 있습니다.
 
-모든 작업이 성공하면 **Actions → Build → 해당 실행 → Artifacts**에서 웹 1개와 데스크톱 17개를 받습니다. 데스크톱은 Windows 9개, macOS 4개, Linux 4개입니다. 압축 파일은 14일간 보관하며 GitHub Release 게시와 웹 배포는 별도입니다.
+모든 작업이 성공하면 **Actions → Build → 해당 실행 → Artifacts**에서 웹 1개와 데스크톱 14개를 받습니다. 데스크톱은 Windows 6개, macOS 4개, Linux 4개입니다. 압축 파일은 14일간 보관하며 GitHub Release 게시와 웹 배포는 별도입니다.
 
 ## 테스트
 
