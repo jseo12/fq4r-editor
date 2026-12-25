@@ -49,6 +49,6 @@ Node.js 24와 Rust stable을 설치하고 루트에서 `npm ci`를 실행한다.
 
 - Rust 테스트는 임시 폴더에서 잘못된 파일, 재읽기, 잘못된 ID, 백업, 다른 이름으로 저장, 저장 충돌, 변경 감지를 검사한다.
 - WebView2 테스트는 임시 프로필과 합성 세이브로 폴더 복원, 아이템과 부대원 드래그, 저장, 백업, 체크섬, 외부 변경 알림과 재읽기를 검사한다.
-- Windows x64 CI에서는 기본판 EXE를 테스트할 때만 `FQ4R_TEST_FIXED_RUNTIME=x64`와 `FQ4R_TEST_SOFTWARE_RENDERING=1`을 설정한다. 포함판과 같은 고정 버전의 WebView2를 준비하고 디버깅 포트 파일을 최대 60초 기다린다. 기본판 ZIP에는 런타임을 추가하지 않는다. 시스템 WebView2와 일반 GPU 환경을 확인하려면 두 변수를 설정하지 않고 기본판 빌드 직후 `npm run test:tauri`를 실행한다.
+- Windows x64 CI에서는 두 ZIP을 업로드한 뒤 기본판 ZIP을 임시 폴더에 풀어 테스트한다. 테스트가 실패하면 작업은 실패로 표시되며 업로드한 파일은 진단용으로 받을 수 있다. 테스트 단계에서만 `FQ4R_TEST_FIXED_RUNTIME=x64`와 `FQ4R_TEST_SOFTWARE_RENDERING=1`을 설정한다. 포함판과 같은 고정 버전의 WebView2를 준비하고 로컬에서 사용 가능한 포트를 지정해 디버깅 서버의 `/json/version` 응답을 최대 60초 기다린다. 기본판 ZIP에는 런타임을 추가하지 않는다. 시스템 WebView2와 일반 GPU 환경을 확인하려면 두 변수를 설정하지 않고 기본판 빌드 직후 `npm run test:tauri`를 실행한다.
 - 기존 Electron 네이티브 테스트는 이 환경의 Windows 폴더 접근 권한으로 실행이 중단됐다. 권한 설정은 변경하지 않았다.
 - 외부 파일과 폴더 드롭, 네이티브 대화상자 및 취소, 기존 설정 이전, 일반 GPU 환경, ARM64 및 macOS·Linux 실행 검증이 남아 있다.

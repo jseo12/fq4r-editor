@@ -1,7 +1,9 @@
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
-import { access, mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises';
+import { access, mkdtemp, mkdir, writeFile, readFile, readdir, realpath, rm } from 'node:fs/promises';
 import { prepareRuntime } from './webview2.mjs';
+import { createServer } from 'node:net';
+import { once } from 'node:events';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -17,7 +19,7 @@ if (env.FQ4R_TEST_FIXED_RUNTIME) {
   await access(join(crate, folder, 'msedgewebview2.exe'));
   console.log('Testing with', folder);
 }
-const dir = await mkdtemp(join(tmpdir(), 'fq4r-tauri-'));
+const dir = await mkdtemp(join(await realpath(tmpdir()), 'fq4r-tauri-'));
 const folder = join(dir, '테스트');
 const profile = join(dir, 'webview');
 const save = join(folder, 'save00.dat');
@@ -36,32 +38,45 @@ data.set([16, 1, 3, 2], 0x492);
 await mkdir(folder);
 await writeFile(save, data);
 await writeFile(join(dir, 'settings.json'), JSON.stringify({ gameFolder: folder }));
+// Allocate a loopback port without relying on Chromium writing DevToolsActivePort.
+const listener = createServer();
+listener.listen(0, '127.0.0.1');
+await once(listener, 'listening');
+const { port } = listener.address();
+const endpoint = `http://127.0.0.1:${port}`;
+await new Promise(done => listener.close(done));
 const app = spawn(exe, [], {
   windowsHide: true, stdio: 'inherit',
   env: { ...env, FQ4R_TEST_USER_DATA: dir, WEBVIEW2_USER_DATA_FOLDER: profile,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0' +
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --remote-debugging-address=127.0.0.1` +
       (process.env.FQ4R_TEST_SOFTWARE_RENDERING ? ' --disable-gpu --single-process --in-process-gpu' : '') },
 });
-let browser;
-try {
-  let port;
-  const portFile = join(profile, 'EBWebView', 'DevToolsActivePort');
+async function waitForWebView() {
   const deadline = Date.now() + 60000;
+  let lastError;
   while (Date.now() < deadline) {
     if (app.exitCode !== null) throw new Error('App exited with code ' + app.exitCode);
-    port = await readFile(portFile, 'utf8').catch(error => {
-      if (error.code !== 'ENOENT') throw error;
-      return '';
-    });
-    if (/^\d+\s/.test(port)) break;
-    await delay(200);
+    try {
+      const response = await fetch(endpoint + '/json/version', { signal: AbortSignal.timeout(1500), redirect: 'error' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const version = await response.json();
+      if (!version.webSocketDebuggerUrl) throw new Error('Missing browser WebSocket URL');
+      console.log('WebView2 CDP ready:', version.Browser);
+      return;
+    } catch (error) {
+      lastError = error.cause?.message ?? error.message;
+      await delay(250);
+    }
   }
-  if (!/^\d+\s/.test(port)) {
-    const entries = await readdir(profile).catch(error => [error.code]);
-    throw new Error(`WebView2 startup timed out after 60s. Expected ${portFile}. Profile entries: ${entries.join(', ')}. App PID: ${app.pid}`);
-  }
-  await delay(1200);
-  browser = await chromium.connectOverCDP('http://127.0.0.1:' + port.split(/\s/)[0]);
+  const entries = await readdir(join(profile, 'EBWebView')).catch(error => [error.code]);
+  throw new Error(`WebView2 CDP timed out after 60s at ${endpoint}: ${lastError}. EBWebView entries: ${entries.join(', ')}. App PID: ${app.pid}`);
+}
+
+let browser;
+try {
+  await once(app, 'spawn');
+  await waitForWebView();
+  browser = await chromium.connectOverCDP(endpoint, { timeout: 15000 });
   const context = browser.contexts()[0];
   const page = context.pages()[0] ?? await context.waitForEvent('page');
   page.on('pageerror', console.error);

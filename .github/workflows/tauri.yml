@@ -47,12 +47,6 @@ jobs:
           if ($bytes.Length -ge 100000000) { throw 'Executable exceeds size target' }
       - if: matrix.script == 'x64' || runner.os == 'Linux' || matrix.script == 'mac:arm64'
         run: cargo test --release --locked --target ${{ matrix.target }} --features tauri/custom-protocol --manifest-path apps/desktop/src-tauri/Cargo.toml
-      - name: Test Windows x64 app with pinned WebView2
-        if: matrix.script == 'x64'
-        env:
-          FQ4R_TEST_FIXED_RUNTIME: 'x64'
-          FQ4R_TEST_SOFTWARE_RENDERING: '1'
-        run: npm run test:tauri
       - name: Upload Tauri default
         uses: actions/upload-artifact@v7
         with:
@@ -71,3 +65,15 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 14
+      - name: Test extracted Windows x64 default archive with pinned WebView2
+        if: matrix.script == 'x64'
+        env:
+          FQ4R_TEST_FIXED_RUNTIME: 'x64'
+          FQ4R_TEST_SOFTWARE_RENDERING: '1'
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $archive = "release/tauri/fq4r-editor-v$version-windows-x64.zip"
+          $testDir = Join-Path $env:RUNNER_TEMP "fq4r-default-x64"
+          Expand-Archive -LiteralPath $archive -DestinationPath $testDir
+          npm run test:tauri -- "$testDir/fq4r-editor.exe"
